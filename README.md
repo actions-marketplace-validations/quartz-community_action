@@ -145,7 +145,7 @@ The action copies these from your repository over Quartz's own before building, 
 | `base-url`              |                        | The site's address, such as `notes.example.com`. Without a config file it defaults to the repository's GitHub Pages address                                                       |
 | `output`                | outside the repository | Folder the site is built into, relative to the repository root. Keep it outside the content folder                                                                                |
 | `node-version`          | `24`                   | Node.js version (Quartz needs 22.22 or later)                                                                                                                                     |
-| `cache`                 | `true`                 | Cache npm downloads and installed plugins between runs                                                                                                                            |
+| `cache`                 | `true`                 | Cache npm downloads, installed plugins and the build cache (social images, Node's compile cache, fonts) between runs: a build without it draws every page's image again           |
 | `upload-pages-artifact` | `true`                 | Upload the site as a GitHub Pages artifact for `actions/deploy-pages`. Set to `false` to deploy it some other way                                                                 |
 
 Pin `quartz-version` to a release (such as `5.4.1`) for builds that don't change when Quartz releases a new version.
