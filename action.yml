@@ -40,7 +40,9 @@ inputs:
     description: Node.js version to build with (Quartz needs 22.22 or later)
     default: "24"
   cache:
-    description: Cache npm downloads and installed Quartz plugins between runs
+    description: >-
+      Cache npm downloads, installed Quartz plugins and the build cache (social images, Node's
+      compile cache, fonts) between runs
     default: "true"
   upload-pages-artifact:
     description: Upload the built site as a GitHub Pages artifact (deploy it with actions/deploy-pages)
@@ -212,6 +214,22 @@ runs:
       env:
         CONFIG: ${{ steps.config.outputs.path }}
       run: npx quartz plugin install --config "$CONFIG"
+
+    # Social images, Node's compile cache and fonts from the last build (quartz/.quartz-cache):
+    # without them a build draws every page's image again, about 4x the CPU (a 1,000-page site:
+    # 16 s instead of 7 s on 16 cores, more on a runner's 4). Images are keyed by what they are
+    # drawn from (and og-image's version), the compile cache by Node, so an older cache is safe;
+    # a new key per run saves what this build added, the newest is restored.
+    - name: Cache build
+      if: inputs.cache == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ${{ steps.paths.outputs.quartz }}/quartz/.quartz-cache/og-images
+          ${{ steps.paths.outputs.quartz }}/quartz/.quartz-cache/node-compile-cache
+          ${{ steps.paths.outputs.quartz }}/quartz/.quartz-cache/fonts
+        key: quartz-build-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: quartz-build-${{ runner.os }}-
 
     - name: Build
       shell: bash
